@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caixa de Sugestões — Escola</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variáveis ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #181c27;
+      --card:      #1e2334;
+      --border:    #2a3050;
+      --accent:    #f0c040;
+      --accent2:   #e87c3e;
+      --text:      #e8eaf0;
+      --muted:     #7a84a0;
+      --success:   #4caf82;
+      --error:     #e05c5c;
+      --radius:    14px;
+      --shadow:    0 8px 40px rgba(0,0,0,.45);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background decorativo ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 20%, rgba(240,192,64,.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(232,124,62,.06) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout principal ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeDown .6s ease both;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .logo-badge svg { flex-shrink: 0; }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Abas de navegação ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      margin-bottom: 36px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+      animation: fadeUp .6s .1s ease both;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .875rem;
+      font-weight: 500;
+      padding: 9px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .25s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #1a1200;
+      font-weight: 700;
+    }
+
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    /* ── Card base ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Seções ── */
+    .section { display: none; animation: fadeUp .4s ease both; }
+    .section.active { display: block; }
+
+    /* ── Formulário ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    label span.opt {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+      font-size: .75rem;
+      color: #5a6278;
+      margin-left: 6px;
+    }
+
+    label span.req { color: var(--accent2); margin-left: 3px; }
+
+    input, select, textarea {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      padding: 12px 15px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      width: 100%;
+    }
+
+    input::placeholder, textarea::placeholder { color: #3d4460; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(240,192,64,.12);
+    }
+
+    input.error, textarea.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(224,92,92,.12);
+    }
+
+    textarea { resize: vertical; min-height: 130px; line-height: 1.6; }
+
+    select option { background: var(--surface); }
+
+    .field-hint {
+      font-size: .75rem;
+      color: var(--error);
+      display: none;
+      margin-top: 2px;
+    }
+
+    .field-hint.show { display: block; }
+
+    /* ── Anônimo toggle ── */
+    .anon-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color .2s;
+    }
+
+    .anon-row:hover { border-color: var(--accent); }
+
+    .toggle {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      transition: .25s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .25s;
+    }
+
+    .toggle input:checked + .slider { background: var(--accent); }
+    .toggle input:checked + .slider::before { transform: translateX(16px); background: #1a1200; }
+
+    .anon-label { font-size: .875rem; }
+    .anon-label strong { display: block; font-weight: 600; }
+    .anon-label small { color: var(--muted); font-size: .78rem; }
+
+    /* ── Contador de caracteres ── */
+    .char-count {
+      text-align: right;
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .char-count.warn { color: var(--accent2); }
+
+    /* ── Anti-spam simples ── */
+    .captcha-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 16px;
+    }
+
+    .captcha-question {
+      font-size: .85rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .captcha-question strong { color: var(--text); font-size: 1rem; }
+
+    .captcha-input {
+      width: 70px !important;
+      text-align: center;
+    }
+
+    /* ── Botão enviar ── */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: #1a1200;
+      border: none;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 15px;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      letter-spacing: .02em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit:hover { opacity: .92; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .btn-submit .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(0,0,0,.3);
+      border-top-color: #1a1200;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading .spinner { display: block; }
+
+    /* ── Toast de sucesso ── */
+    .toast {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(76,175,130,.15), rgba(76,175,130,.05));
+      border: 1px solid rgba(76,175,130,.35);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-top: 20px;
+      animation: fadeUp .35s ease both;
+    }
+
+    .toast.show { display: flex; }
+
+    .toast-icon {
+      width: 38px; height: 38px;
+      background: rgba(76,175,130,.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast p { font-size: .9rem; line-height: 1.5; }
+    .toast p strong { color: var(--success); }
+
+    /* ── Painel Admin ── */
+    .admin-lock {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .admin-lock p { color: var(--muted); margin-bottom: 20px; font-size: .9rem; }
+
+    .admin-login-form {
+      display: flex;
+      gap: 10px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .admin-login-form input { flex: 1; }
+
+    .btn-sm {
+      background: var(--accent);
+      color: #1a1200;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: .875rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity .2s;
+    }
+
+    .btn-sm:hover { opacity: .85; }
+    .btn-sm.danger {
+      background: rgba(224,92,92,.15);
+      color: var(--error);
+      border: 1px solid rgba(224,92,92,.3);
+    }
+
+    .admin-panel { display: none; }
+    .admin-panel.show { display: block; }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .admin-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 460px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .lbl { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+    /* ── Lista de sugestões ── */
+    .suggestions-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .suggestion-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      position: relative;
+      transition: border-color .2s;
+    }
+
+    .suggestion-item:hover { border-color: #3a4260; }
+
+    .suggestion-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(240,192,64,.13);
+      color: var(--accent);
+      border: 1px solid rgba(240,192,64,.25);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .badge.anon {
+      background: rgba(122,132,160,.1);
+      color: var(--muted);
+      border-color: rgba(122,132,160,.2);
+    }
+
+    .suggestion-time { font-size: .75rem; color: var(--muted); margin-left: auto; }
+
+    .suggestion-text { font-size: .93rem; line-height: 1.65; color: var(--text); }
+
+    .suggestion-sector {
+      margin-top: 8px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .suggestion-sector span { color: var(--accent2); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state svg { opacity: .3; margin-bottom: 12px; }
+    .empty-state p { font-size: .9rem; }
+
+    .btn-clear {
+      background: rgba(224,92,92,.1);
+      color: var(--error);
+      border: 1px solid rgba(224,92,92,.25);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background .2s;
+    }
+
+    .btn-clear:hover { background: rgba(224,92,92,.2); }
+
+    /* ── Filtro ── */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 13px;
+      font-size: .85rem;
+    }
+
+    /* ── Animações ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Rodapé ── */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      color: #3a4260;
+      font-size: .78rem;
+      letter-spacing: .04em;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 8v4l3 3"/></svg>
+      Canal Aberto de Participação
+    </div>
+    <h1>Caixa de Sugestões</h1>
+    <p>Sua voz importa. Envie sugestões, ideias ou elogios para tornar nossa escola ainda melhor.</p>
+  </header>
+
+  <!-- Abas -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('form', this)">✏️ Enviar Sugestão</button>
+    <button class="tab-btn" onclick="switchTab('admin', this)">🔐 Painel Admin</button>
+  </div>
+
+  <!-- ══ SEÇÃO: FORMULÁRIO ══ -->
+  <section id="section-form" class="section active">
+    <div class="card">
+      <form id="suggestionForm" novalidate>
+
+        <div class="form-grid">
+          <!-- Nome -->
+          <div class="field">
+            <label>Nome <span class="opt">(opcional)</span></label>
+            <input type="text" id="nome" placeholder="Seu nome..." maxlength="80" autocomplete="off" />
+          </div>
+
+          <!-- Turma / Setor -->
+          <div class="field">
+            <label>Turma ou Setor <span class="opt">(opcional)</span></label>
+            <select id="setor">
+              <option value="">Selecione...</option>
+              <optgroup label="Turmas">
+                <option>1º Ano A</option><option>1º Ano B</option>
+                <option>2º Ano A</option><option>2º Ano B</option>
+                <option>3º Ano A</option><option>3º Ano B</option>
+              </optgroup>
+              <optgroup label="Setores">
+                <option>Professores</option>
+                <option>Coordenação</option>
+                <option>Secretaria</option>
+                <option>Biblioteca</option>
+                <option>Cantina</option>
+                <option>Outro</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Sugestão (full width) -->
+          <div class="field full">
+            <label>Sugestão <span class="req">*</span></label>
+            <textarea id="sugestao" placeholder="Descreva sua sugestão com o máximo de detalhes possível..." maxlength="1000" oninput="updateCharCount()"></textarea>
+            <div class="char-count" id="charCount">0 / 1000</div>
+            <div class="field-hint" id="sugestaoHint">Por favor, escreva sua sugestão antes de enviar.</div>
+          </div>
+
+          <!-- Anônimo toggle -->
+          <div class="field full">
+            <label class="anon-row" for="anonToggle">
+              <div class="toggle">
+                <input type="checkbox" id="anonToggle" onchange="toggleAnon()" />
+                <span class="slider"></span>
+              </div>
+              <div class="anon-label">
+                <strong>Enviar de forma anônima</strong>
+                <small>Seu nome não aparecerá no registro da sugestão.</small>
+              </div>
+            </label>
+          </div>
+
+          <!-- Anti-spam -->
+          <div class="field full">
+            <label>Confirmação Anti-Spam <span class="req">*</span></label>
+            <div class="captcha-box">
+              <div class="captcha-question">
+                Quanto é <strong id="captchaQ">?</strong>?
+              </div>
+              <input type="number" id="captchaA" class="captcha-input" placeholder="?" min="0" max="20" />
+            </div>
+            <div class="field-hint" id="captchaHint">Resposta incorreta. Tente novamente.</div>
+          </div>
+        </div><!-- /form-grid -->
+
+        <br />
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span class="btn-text">Enviar Sugestão →</span>
+          <div class="spinner"></div>
+        </button>
+      </form>
+
+      <!-- Toast de sucesso -->
+      <div class="toast" id="successToast">
+        <div class="toast-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4caf82" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <p><strong>Sugestão enviada com sucesso!</strong><br />Obrigado pela sua participação. Ela será avaliada em breve.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SEÇÃO: ADMIN ══ -->
+  <section id="section-admin" class="section">
+    <div class="card">
+
+      <!-- Tela de login -->
+      <div class="admin-lock" id="adminLock">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3a4260" stroke-width="1.5" style="display:block;margin:0 auto 16px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <p>Acesso restrito ao administrador.</p>
+        <div class="admin-login-form">
+          <input type="password" id="adminPass" placeholder="Senha..." onkeydown="if(event.key==='Enter') adminLogin()" />
+          <button class="btn-sm" onclick="adminLogin()">Entrar</button>
+        </div>
+        <div class="field-hint show" id="adminError" style="text-align:center;margin-top:10px;display:none;">Senha incorreta.</div>
+      </div>
+
+      <!-- Painel de sugestões -->
+      <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+          <div class="admin-title">📋 Sugestões Recebidas</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-clear" onclick="exportCSV()">⬇ Exportar CSV</button>
+            <button class="btn-clear" onclick="clearAll()">🗑 Limpar Tudo</button>
+            <button class="btn-sm" onclick="adminLogout()">Sair</button>
+          </div>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="stats-row" id="statsRow"></div>
+
+        <!-- Filtro -->
+        <div class="filter-row">
+          <input type="text" id="filterInput" placeholder="🔍 Filtrar sugestões..." oninput="renderSuggestions()" />
+        </div>
+
+        <!-- Lista -->
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /wrapper -->
+
+<footer>© 2026 · Caixa de Sugestões Escolar · Todos os registros são armazenados localmente</footer>
+
+<!-- ══════════════════ JAVASCRIPT ══════════════════ -->
+<script>
+  /* ─── Estado global ─── */
+  const ADMIN_PASSWORD = 'escola2026';    // ← troque a senha aqui
+  let captchaAnswer = 0;
+  let isAnon = false;
+
+  // Banco de dados em memória (funciona em qualquer ambiente)
+  let sugestoesDB = [];
+
+  /* ─── Inicialização ─── */
+  window.addEventListener('DOMContentLoaded', () => {
+    generateCaptcha();
+  });
+
+  /* ─── Troca de abas ─── */
+  function switchTab(name, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ─── Toggle anônimo ─── */
+  function toggleAnon() {
+    isAnon = document.getElementById('anonToggle').checked;
+    const nomeInput = document.getElementById('nome');
+    nomeInput.disabled = isAnon;
+    nomeInput.style.opacity = isAnon ? '.35' : '1';
+    if (isAnon) nomeInput.value = '';
+  }
+
+  /* ─── Contador de caracteres ─── */
+  function updateCharCount() {
+    const ta = document.getElementById('sugestao');
+    const cc = document.getElementById('charCount');
+    const n = ta.value.length;
+    cc.textContent = n + ' / 1000';
+    cc.classList.toggle('warn', n > 800);
+  }
+
+  /* ─── Anti-spam (captcha matemático simples) ─── */
+  function generateCaptcha() {
+    const a = Math.floor(Math.random() * 9) + 1;
+    const b = Math.floor(Math.random() * 9) + 1;
+    captchaAnswer = a + b;
+    document.getElementById('captchaQ').textContent = a + ' + ' + b;
+    document.getElementById('captchaA').value = '';
+  }
+
+  /* ─── Validação ─── */
+  function validate() {
+    let ok = true;
+
+    // Sugestão obrigatória
+    const sugestao = document.getElementById('sugestao').value.trim();
+    const hint = document.getElementById('sugestaoHint');
+    if (!sugestao) {
+      document.getElementById('sugestao').classList.add('error');
+      hint.classList.add('show');
+      ok = false;
+    } else {
+      document.getElementById('sugestao').classList.remove('error');
+      hint.classList.remove('show');
+    }
+
+    // Captcha
+    const captchaVal = parseInt(document.getElementById('captchaA').value);
+    const captchaHint = document.getElementById('captchaHint');
+    if (isNaN(captchaVal) || captchaVal !== captchaAnswer) {
+      document.getElementById('captchaA').classList.add('error');
+      captchaHint.classList.add('show');
+      ok = false;
+    } else {
+      document.getElementById('captchaA').classList.remove('error');
+      captchaHint.classList.remove('show');
+    }
+
+    return ok;
+  }
+
+  /* ─── Envio do formulário ─── */
+  document.getElementById('suggestionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    // Monta objeto da sugestão
+    const suggestion = {
+      id: Date.now(),
+      nome: isAnon ? 'Anônimo' : (document.getElementById('nome').value.trim() || 'Não informado'),
+      setor: document.getElementById('setor').value || 'Não informado',
+      texto: document.getElementById('sugestao').value.trim(),
+      anonimo: isAnon,
+      data: new Date().toLocaleString('pt-BR'),
+      timestamp: Date.now()
+    };
+
+    // Simula delay de envio (como se fosse para servidor)
+    await new Promise(r => setTimeout(r, 1200));
+
+    // Salva no localStorage (banco de dados local)
+    saveSuggestion(suggestion);
+
+    // UI de sucesso
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    document.getElementById('successToast').classList.add('show');
+
+    // Reset do formulário
+    document.getElementById('suggestionForm').reset();
+    document.getElementById('anonToggle').checked = false;
+    isAnon = false;
+    document.getElementById('nome').disabled = false;
+    document.getElementById('nome').style.opacity = '1';
+    updateCharCount();
+    generateCaptcha();
+
+    // Esconde toast após 5s
+    setTimeout(() => document.getElementById('successToast').classList.remove('show'), 5000);
+  });
+
+  /* ─── Persistência (array em memória) ─── */
+  function getSuggestions() {
+    return sugestoesDB;
+  }
+
+  function saveSuggestion(s) {
+    sugestoesDB.unshift(s); // mais recente primeiro
+  }
+
+  /* ─── Admin login ─── */
+  function adminLogin() {
+    const pass = document.getElementById('adminPass').value;
+    const errEl = document.getElementById('adminError');
+    if (pass === ADMIN_PASSWORD) {
+      document.getElementById('adminLock').style.display = 'none';
+      document.getElementById('adminPanel').classList.add('show');
+      renderStats();
+      renderSuggestions();
+    } else {
+      errEl.style.display = 'block';
+      setTimeout(() => { errEl.style.display = 'none'; }, 3000);
+    }
+  }
+
+  function adminLogout() {
+    document.getElementById('adminLock').style.display = 'block';
+    document.getElementById('adminPanel').classList.remove('show');
+    document.getElementById('adminPass').value = '';
+  }
+
+  /* ─── Renderiza estatísticas ─── */
+  function renderStats() {
+    const list = getSuggestions();
+    const anons = list.filter(s => s.anonimo).length;
+    const setores = [...new Set(list.map(s => s.setor).filter(s => s !== 'Não informado'))].length;
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-card"><div class="num">${list.length}</div><div class="lbl">Total</div></div>
+      <div class="stat-card"><div class="num">${anons}</div><div class="lbl">Anônimas</div></div>
+      <div class="stat-card"><div class="num">${setores}</div><div class="lbl">Setores</div></div>
+    `;
+  }
+
+  /* ─── Renderiza lista de sugestões ─── */
+  function renderSuggestions() {
+    const list = getSuggestions();
+    const query = (document.getElementById('filterInput')?.value || '').toLowerCase();
+    const filtered = list.filter(s =>
+      s.texto.toLowerCase().includes(query) ||
+      s.nome.toLowerCase().includes(query) ||
+      s.setor.toLowerCase().includes(query)
+    );
+
+    const container = document.getElementById('suggestionsList');
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <p>${list.length === 0 ? 'Nenhuma sugestão recebida ainda.' : 'Nenhum resultado para a busca.'}</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(s => `
+      <div class="suggestion-item">
+        <div class="suggestion-meta">
+          ${s.anonimo
+            ? '<span class="badge anon">👤 Anônimo</span>'
+            : `<span class="badge">${escapeHtml(s.nome)}</span>`}
+          <span class="suggestion-time">${s.data}</span>
+        </div>
+        <div class="suggestion-text">${escapeHtml(s.texto)}</div>
+        ${s.setor !== 'Não informado'
+          ? `<div class="suggestion-sector">Setor / Turma: <span>${escapeHtml(s.setor)}</span></div>`
+          : ''}
+      </div>
+    `).join('');
+  }
+
+  /* ─── Exportar CSV ─── */
+  function exportCSV() {
+    const list = getSuggestions();
+    if (!list.length) { alert('Nenhuma sugestão para exportar.'); return; }
+
+    const header = ['ID', 'Nome', 'Setor', 'Sugestão', 'Anônimo', 'Data'];
+    const rows = list.map(s => [
+      s.id, s.nome, s.setor,
+      '"' + s.texto.replace(/"/g, '""') + '"',
+      s.anonimo ? 'Sim' : 'Não',
+      s.data
+    ]);
+
+    const csv = [header, ...rows].map(r => r.join(';')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sugestoes_escola_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ─── Limpar tudo ─── */
+  function clearAll() {
+    if (!confirm('Tem certeza que deseja apagar TODAS as sugestões? Esta ação não pode ser desfeita.')) return;
+    sugestoesDB = [];
+    renderStats();
+    renderSuggestions();
+  }
+
+  /* ─── Utilitário: escape HTML ─── */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
